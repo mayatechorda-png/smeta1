@@ -1,3 +1,80 @@
+const translations = {
+  ru: {
+    appTitle: 'Смета за 1 минуту',
+    language: 'Язык',
+    estimateNumber: 'Номер сметы',
+    estimateDate: 'Дата сметы',
+    providerDetails: 'Реквизиты исполнителя',
+    clientDetails: 'Реквизиты клиента',
+    lineItems: 'Позиции сметы',
+    itemName: 'Наименование',
+    quantity: 'Количество',
+    unitPrice: 'Цена за единицу',
+    lineTotal: 'Сумма',
+    action: 'Действие',
+    addItem: 'Добавить позицию',
+    removeItem: 'Удалить',
+    discountRate: 'Скидка, %',
+    vatRate: 'НДС, %',
+    currency: 'Валюта',
+    subtotal: 'Сумма',
+    discount: 'Скидка',
+    discountedTotal: 'Сумма со скидкой',
+    vat: 'НДС',
+    totalDue: 'Итого к оплате',
+    comment: 'Комментарий',
+    commentPlaceholder: 'Сроки, условия оплаты',
+    signature: 'Подпись ____',
+    savePdf: 'Сохранить PDF',
+    copyEstimate: 'Скопировать для WhatsApp',
+    newEstimate: 'Новая смета',
+    draftError: 'Не удалось сохранить черновик в этом браузере.',
+    copyManually: 'Скопируйте текст сметы вручную',
+    copied: 'Скопировано ✓',
+    confirmNewEstimate: 'Создать новую смету? Текущий черновик будет очищен.',
+    estimateTitle: (number, date) => `Смета № ${number} от ${date}`,
+    unnamedItem: 'Без наименования',
+    unit: 'шт'
+  },
+  en: {
+    appTitle: 'Estimate in 1 Minute',
+    language: 'Language',
+    estimateNumber: 'Estimate number',
+    estimateDate: 'Estimate date',
+    providerDetails: 'Contractor details',
+    clientDetails: 'Client details',
+    lineItems: 'Estimate line items',
+    itemName: 'Item name',
+    quantity: 'Quantity',
+    unitPrice: 'Unit price',
+    lineTotal: 'Amount',
+    action: 'Action',
+    addItem: 'Add item',
+    removeItem: 'Remove',
+    discountRate: 'Discount, %',
+    vatRate: 'VAT, %',
+    currency: 'Currency',
+    subtotal: 'Subtotal',
+    discount: 'Discount',
+    discountedTotal: 'Subtotal after discount',
+    vat: 'VAT',
+    totalDue: 'Total due',
+    comment: 'Comment',
+    commentPlaceholder: 'Timeline, payment terms',
+    signature: 'Signature ____',
+    savePdf: 'Save PDF',
+    copyEstimate: 'Copy for WhatsApp',
+    newEstimate: 'New estimate',
+    draftError: 'Could not save the draft in this browser.',
+    copyManually: 'Copy the estimate text manually',
+    copied: 'Copied ✓',
+    confirmNewEstimate: 'Start a new estimate? This will clear the current draft.',
+    estimateTitle: (number, date) => `Estimate No. ${number} dated ${date}`,
+    unnamedItem: 'Unnamed item',
+    unit: 'pcs'
+  }
+};
+
 const items = document.querySelector('#items');
 const itemTemplate = document.querySelector('#item-template');
 const addItemButton = document.querySelector('#add-item');
@@ -19,12 +96,45 @@ const documentFields = [
 ];
 const draftFields = [...documentFields, discountInput, vatInput, currencyInput];
 const draftKey = 'smeta-draft';
+const languageKey = 'smeta-language';
+const languageInput = document.querySelector('#language');
 const draftError = document.querySelector('#draft-error');
 const copyStatus = document.querySelector('#copy-status');
 const copyFallback = document.querySelector('#copy-fallback');
 const shareText = document.querySelector('#share-text');
 let copyNoticeTimer;
 let copyAttempt = 0;
+let strings = translations.ru;
+
+function translateElements(root) {
+  for (const element of root.querySelectorAll('[data-text]')) {
+    element.textContent = strings[element.dataset.text];
+  }
+  for (const element of root.querySelectorAll('[data-label]')) {
+    element.setAttribute('aria-label', strings[element.dataset.label]);
+  }
+  for (const element of root.querySelectorAll('[data-placeholder]')) {
+    element.placeholder = strings[element.dataset.placeholder];
+  }
+}
+
+function applyLanguage(language) {
+  const selected = language === 'en' ? 'en' : 'ru';
+  strings = translations[selected];
+  languageInput.value = selected;
+  document.documentElement.lang = selected;
+  translateElements(document);
+  if (copyStatus.textContent) copyStatus.textContent = strings.copied;
+  if (!copyFallback.hidden) shareText.value = buildShareText();
+}
+
+function readLanguage() {
+  try {
+    return localStorage.getItem(languageKey);
+  } catch {
+    return null;
+  }
+}
 
 function finiteOrZero(value) {
   return Number.isFinite(value) ? value : 0;
@@ -74,6 +184,7 @@ function recalculate() {
 
 function addItem(values = {}) {
   const row = itemTemplate.content.firstElementChild.cloneNode(true);
+  translateElements(row);
   for (const input of row.querySelectorAll('input')) {
     if (typeof values[input.name] === 'string') input.value = values[input.name];
   }
@@ -90,15 +201,15 @@ function addItem(values = {}) {
 function estimateTitle() {
   const number = estimateNumber.value.trim();
   const date = estimateDate.value.split('-').reverse().join('.');
-  return `Смета № ${number || '—'} от ${date || '—'}`;
+  return strings.estimateTitle(number || '—', date || '—');
 }
 
 function preparePrint() {
   document.querySelector('#print-title').textContent = estimateTitle();
 
   for (const [input, output, label] of [
-    ['#provider-details', '#print-provider', 'Реквизиты исполнителя'],
-    ['#client-details', '#print-client', 'Реквизиты клиента']
+    ['#provider-details', '#print-provider', strings.providerDetails],
+    ['#client-details', '#print-client', strings.clientDetails]
   ]) {
     const value = document.querySelector(input).value.trim();
     const paragraph = document.querySelector(output);
@@ -163,7 +274,7 @@ function setCurrentDate() {
 }
 
 function newEstimate() {
-  if (!window.confirm('Создать новую смету? Текущий черновик будет очищен.')) return;
+  if (!window.confirm(strings.confirmNewEstimate)) return;
 
   const numberParts = estimateNumber.value.trim().match(/^(.*?)(\d+)$/);
   if (numberParts) {
@@ -191,15 +302,15 @@ function newEstimate() {
 function buildShareText() {
   const lines = [estimateTitle(), ''];
   for (const row of items.rows) {
-    const name = row.querySelector('.name').value.trim() || 'Без наименования';
+    const name = row.querySelector('.name').value.trim() || strings.unnamedItem;
     const quantity = formatNumber(finiteOrZero(row.querySelector('.quantity').valueAsNumber), preciseNumberFormat);
     const price = formatMoney(finiteOrZero(row.querySelector('.price').valueAsNumber), preciseNumberFormat);
     const sum = row.querySelector('.line-total').textContent;
-    lines.push(`• ${name} — ${quantity} шт × ${price} = ${sum}`);
+    lines.push(`• ${name} — ${quantity} ${strings.unit} × ${price} = ${sum}`);
   }
-  if (!discountOutput.parentElement.hidden) lines.push(`Скидка: ${discountOutput.textContent}`);
-  if (!vatOutput.parentElement.hidden) lines.push(`НДС: ${vatOutput.textContent}`);
-  lines.push(`Итого к оплате: ${totalOutput.textContent}`);
+  if (!discountOutput.parentElement.hidden) lines.push(`${strings.discount}: ${discountOutput.textContent}`);
+  if (!vatOutput.parentElement.hidden) lines.push(`${strings.vat}: ${vatOutput.textContent}`);
+  lines.push(`${strings.totalDue}: ${totalOutput.textContent}`);
   return lines.join('\n');
 }
 
@@ -226,10 +337,10 @@ async function copyEstimate() {
   if (attempt !== copyAttempt) return;
 
   if (copied) {
-    copyStatus.textContent = 'Скопировано ✓';
+    copyStatus.textContent = strings.copied;
     copyNoticeTimer = window.setTimeout(() => { copyStatus.textContent = ''; }, 2000);
   } else {
-    shareText.value = text;
+    shareText.value = buildShareText();
     copyFallback.hidden = false;
     shareText.focus();
     shareText.select();
@@ -250,7 +361,16 @@ document.querySelector('#new-estimate').addEventListener('click', newEstimate);
 document.querySelector('#copy-estimate').addEventListener('click', copyEstimate);
 document.querySelector('#print').addEventListener('click', () => window.print());
 window.addEventListener('beforeprint', preparePrint);
+languageInput.addEventListener('change', () => {
+  applyLanguage(languageInput.value);
+  try {
+    localStorage.setItem(languageKey, languageInput.value);
+  } catch {
+    // The selected language remains active for this visit when storage is unavailable.
+  }
+});
 
+applyLanguage(readLanguage());
 setCurrentDate();
 if (!restoreDraft()) addItem();
 recalculate();

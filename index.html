@@ -3,45 +3,53 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Смета за 1 минуту</title>
+  <title data-text="appTitle">Смета за 1 минуту</title>
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
 </head>
 <body>
   <main>
-    <h1 class="screen-only">Смета за 1 минуту</h1>
+    <div class="page-heading screen-only">
+      <h1 data-text="appTitle">Смета за 1 минуту</h1>
+      <label><span data-text="language">Язык</span>
+        <select id="language">
+          <option value="ru" lang="ru">Русский</option>
+          <option value="en" lang="en">English</option>
+        </select>
+      </label>
+    </div>
     <div class="estimate-details screen-only">
-      <label>Номер сметы <input id="estimate-number" type="text" value="1"></label>
-      <label>Дата сметы <input id="estimate-date" type="date"></label>
-      <label>Реквизиты исполнителя <textarea id="provider-details" rows="2"></textarea></label>
-      <label>Реквизиты клиента <textarea id="client-details" rows="2"></textarea></label>
+      <label><span data-text="estimateNumber">Номер сметы</span> <input id="estimate-number" type="text" value="1"></label>
+      <label><span data-text="estimateDate">Дата сметы</span> <input id="estimate-date" type="date"></label>
+      <label><span data-text="providerDetails">Реквизиты исполнителя</span> <textarea id="provider-details" rows="2"></textarea></label>
+      <label><span data-text="clientDetails">Реквизиты клиента</span> <textarea id="client-details" rows="2"></textarea></label>
     </div>
     <header class="print-only">
       <h1 id="print-title"></h1>
       <p id="print-provider" class="document-text"></p>
       <p id="print-client" class="document-text"></p>
     </header>
-    <div class="table-scroll" role="region" aria-label="Позиции сметы" tabindex="0">
-      <table aria-label="Позиции сметы">
+    <div class="table-scroll" role="region" aria-label="Позиции сметы" data-label="lineItems" tabindex="0">
+      <table aria-label="Позиции сметы" data-label="lineItems">
         <thead>
           <tr>
-            <th scope="col">Наименование</th>
-            <th scope="col">Количество</th>
-            <th scope="col">Цена за единицу</th>
-            <th scope="col">Сумма</th>
-            <th scope="col" class="row-action">Действие</th>
+            <th scope="col" data-text="itemName">Наименование</th>
+            <th scope="col" data-text="quantity">Количество</th>
+            <th scope="col" data-text="unitPrice">Цена за единицу</th>
+            <th scope="col" data-text="lineTotal">Сумма</th>
+            <th scope="col" class="row-action" data-text="action">Действие</th>
           </tr>
         </thead>
         <tbody id="items"></tbody>
       </table>
     </div>
 
-    <button id="add-item" type="button">Добавить позицию</button>
+    <button id="add-item" type="button" data-text="addItem">Добавить позицию</button>
 
     <div class="adjustments">
-      <label>Скидка, % <input id="discount" type="number" step="any" value="0"></label>
-      <label>НДС, % <input id="vat" type="number" step="any" value="0"></label>
-      <label>Валюта
+      <label><span data-text="discountRate">Скидка, %</span> <input id="discount" type="number" step="any" value="0"></label>
+      <label><span data-text="vatRate">НДС, %</span> <input id="vat" type="number" step="any" value="0"></label>
+      <label><span data-text="currency">Валюта</span>
         <select id="currency">
           <option>₸</option>
           <option>₽</option>
@@ -52,31 +60,31 @@
     </div>
 
     <dl class="totals">
-      <div><dt>Сумма</dt><dd id="subtotal"></dd></div>
-      <div hidden><dt>Скидка</dt><dd id="discount-amount"></dd></div>
-      <div hidden><dt>Сумма со скидкой</dt><dd id="discounted-total"></dd></div>
-      <div hidden><dt>НДС</dt><dd id="vat-amount"></dd></div>
-      <div><dt>Итого к оплате</dt><dd id="total" aria-live="polite"></dd></div>
+      <div><dt data-text="subtotal">Сумма</dt><dd id="subtotal"></dd></div>
+      <div hidden><dt data-text="discount">Скидка</dt><dd id="discount-amount"></dd></div>
+      <div hidden><dt data-text="discountedTotal">Сумма со скидкой</dt><dd id="discounted-total"></dd></div>
+      <div hidden><dt data-text="vat">НДС</dt><dd id="vat-amount"></dd></div>
+      <div><dt data-text="totalDue">Итого к оплате</dt><dd id="total" aria-live="polite"></dd></div>
     </dl>
 
-    <label class="comment-field screen-only">Комментарий
-      <textarea id="comment" rows="3" placeholder="Сроки, условия оплаты"></textarea>
+    <label class="comment-field screen-only"><span data-text="comment">Комментарий</span>
+      <textarea id="comment" rows="3" placeholder="Сроки, условия оплаты" data-placeholder="commentPlaceholder"></textarea>
     </label>
     <section id="print-comment" class="print-only" hidden>
-      <h2>Комментарий</h2>
+      <h2 data-text="comment">Комментарий</h2>
       <p class="document-text"></p>
     </section>
-    <p class="signature print-only">Подпись ____</p>
+    <p class="signature print-only" data-text="signature">Подпись ____</p>
 
     <div class="estimate-actions screen-only">
-      <button id="print" type="button">Сохранить PDF</button>
-      <button id="copy-estimate" type="button">Скопировать для WhatsApp</button>
-      <button id="new-estimate" type="button">Новая смета</button>
+      <button id="print" type="button" data-text="savePdf">Сохранить PDF</button>
+      <button id="copy-estimate" type="button" data-text="copyEstimate">Скопировать для WhatsApp</button>
+      <button id="new-estimate" type="button" data-text="newEstimate">Новая смета</button>
       <span id="copy-status" role="status"></span>
     </div>
-    <p id="draft-error" class="screen-only" role="status" hidden>Не удалось сохранить черновик в этом браузере.</p>
+    <p id="draft-error" class="screen-only" role="status" data-text="draftError" hidden>Не удалось сохранить черновик в этом браузере.</p>
     <p id="copy-fallback" class="screen-only" hidden>
-      <label>Скопируйте текст сметы вручную
+      <label><span data-text="copyManually">Скопируйте текст сметы вручную</span>
         <textarea id="share-text" rows="7" readonly></textarea>
       </label>
     </p>
@@ -84,11 +92,11 @@
 
   <template id="item-template">
     <tr>
-      <td><input class="name screen-only" name="name" type="text" aria-label="Наименование"><span class="print-only"></span></td>
-      <td><input class="quantity screen-only" name="quantity" type="number" step="any" value="1" aria-label="Количество"><span class="print-only"></span></td>
-      <td><input class="price screen-only" name="price" type="number" step="any" aria-label="Цена за единицу"><span class="print-only"></span></td>
+      <td><input class="name screen-only" name="name" type="text" aria-label="Наименование" data-label="itemName"><span class="print-only"></span></td>
+      <td><input class="quantity screen-only" name="quantity" type="number" step="any" value="1" aria-label="Количество" data-label="quantity"><span class="print-only"></span></td>
+      <td><input class="price screen-only" name="price" type="number" step="any" aria-label="Цена за единицу" data-label="unitPrice"><span class="print-only"></span></td>
       <td class="line-total"></td>
-      <td class="row-action"><button type="button">Удалить</button></td>
+      <td class="row-action"><button type="button" data-text="removeItem">Удалить</button></td>
     </tr>
   </template>
 </body>

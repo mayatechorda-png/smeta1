@@ -20,6 +20,24 @@ h1 {
   font-size: clamp(1.625rem, 5vw, 2.25rem);
 }
 
+.page-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.page-heading h1 {
+  margin: 0;
+}
+
+.page-heading select {
+  display: block;
+  min-width: 8rem;
+}
+
 .table-scroll {
   overflow-x: auto;
 }
