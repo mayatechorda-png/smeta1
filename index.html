@@ -9,7 +9,18 @@
 </head>
 <body>
   <main>
-    <h1>Смета за 1 минуту</h1>
+    <h1 class="screen-only">Смета за 1 минуту</h1>
+    <div class="estimate-details screen-only">
+      <label>Номер сметы <input id="estimate-number" type="text" value="1"></label>
+      <label>Дата сметы <input id="estimate-date" type="date"></label>
+      <label>Реквизиты исполнителя <textarea id="provider-details" rows="2"></textarea></label>
+      <label>Реквизиты клиента <textarea id="client-details" rows="2"></textarea></label>
+    </div>
+    <header class="print-only">
+      <h1 id="print-title"></h1>
+      <p id="print-provider" class="document-text"></p>
+      <p id="print-client" class="document-text"></p>
+    </header>
     <div class="table-scroll" role="region" aria-label="Позиции сметы" tabindex="0">
       <table aria-label="Позиции сметы">
         <thead>
@@ -48,14 +59,23 @@
       <div><dt>Итого к оплате</dt><dd id="total" aria-live="polite"></dd></div>
     </dl>
 
-    <button id="print" type="button">Сохранить в PDF</button>
+    <label class="comment-field screen-only">Комментарий
+      <textarea id="comment" rows="3" placeholder="Сроки, условия оплаты"></textarea>
+    </label>
+    <section id="print-comment" class="print-only" hidden>
+      <h2>Комментарий</h2>
+      <p class="document-text"></p>
+    </section>
+    <p class="signature print-only">Подпись ____</p>
+
+    <button id="print" type="button">Сохранить PDF</button>
   </main>
 
   <template id="item-template">
     <tr>
-      <td><input class="name" type="text" aria-label="Наименование"></td>
-      <td><input class="quantity" type="number" step="any" value="1" aria-label="Количество"></td>
-      <td><input class="price" type="number" step="any" aria-label="Цена за единицу"></td>
+      <td><input class="name screen-only" type="text" aria-label="Наименование"><span class="print-only"></span></td>
+      <td><input class="quantity screen-only" type="number" step="any" value="1" aria-label="Количество"><span class="print-only"></span></td>
+      <td><input class="price screen-only" type="number" step="any" aria-label="Цена за единицу"><span class="print-only"></span></td>
       <td class="line-total"></td>
       <td class="row-action"><button type="button">Удалить</button></td>
     </tr>
