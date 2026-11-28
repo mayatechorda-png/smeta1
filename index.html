@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Смета за 1 минуту</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Смета за 1 минуту</h1>
+    <div class="table-scroll" role="region" aria-label="Позиции сметы" tabindex="0">
+      <table aria-label="Позиции сметы">
+        <thead>
+          <tr>
+            <th scope="col">Наименование</th>
+            <th scope="col">Количество</th>
+            <th scope="col">Цена за единицу</th>
+            <th scope="col">Сумма</th>
+            <th scope="col" class="row-action">Действие</th>
+          </tr>
+        </thead>
+        <tbody id="items"></tbody>
+      </table>
+    </div>
+
+    <button id="add-item" type="button">Добавить позицию</button>
+
+    <div class="adjustments">
+      <label>Скидка, % <input id="discount" type="number" step="any" value="0"></label>
+      <label>НДС, % <input id="vat" type="number" step="any" value="0"></label>
+      <label>Валюта
+        <select id="currency">
+          <option>₸</option>
+          <option>₽</option>
+          <option>$</option>
+          <option>€</option>
+        </select>
+      </label>
+    </div>
+
+    <dl class="totals">
+      <div><dt>Сумма</dt><dd id="subtotal"></dd></div>
+      <div hidden><dt>Скидка</dt><dd id="discount-amount"></dd></div>
+      <div hidden><dt>Сумма со скидкой</dt><dd id="discounted-total"></dd></div>
+      <div hidden><dt>НДС</dt><dd id="vat-amount"></dd></div>
+      <div><dt>Итого к оплате</dt><dd id="total" aria-live="polite"></dd></div>
+    </dl>
+
+    <button id="print" type="button">Сохранить в PDF</button>
+  </main>
+
+  <template id="item-template">
+    <tr>
+      <td><input class="name" type="text" aria-label="Наименование"></td>
+      <td><input class="quantity" type="number" step="any" value="1" aria-label="Количество"></td>
+      <td><input class="price" type="number" step="any" aria-label="Цена за единицу"></td>
+      <td class="line-total"></td>
+      <td class="row-action"><button type="button">Удалить</button></td>
+    </tr>
+  </template>
+</body>
+</html>
