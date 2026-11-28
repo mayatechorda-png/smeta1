@@ -101,7 +101,20 @@
 
   <template id="item-template">
     <tr>
-      <td><input class="name screen-only" name="name" type="text" aria-label="Наименование" data-label="itemName"><span class="print-only"></span></td>
+      <td>
+        <div class="item-name-field">
+          <input class="name screen-only" name="name" type="text" aria-label="Наименование" data-label="itemName"><span class="print-only"></span>
+          <select class="road-service screen-only" aria-label="Выбрать дорожную работу" data-label="chooseRoadService">
+            <option value="" data-text="chooseRoadService">Выбрать дорожную работу</option>
+            <option value="earthworks" data-text="roadEarthworks">Земляные работы и планировка</option>
+            <option value="base" data-text="roadBase">Устройство щебёночного основания</option>
+            <option value="paving" data-text="roadPaving">Укладка асфальтобетона</option>
+            <option value="curbs" data-text="roadCurbs">Установка бордюров</option>
+            <option value="markings" data-text="roadMarkings">Нанесение дорожной разметки</option>
+          </select>
+          <span class="road-service-arrow screen-only" aria-hidden="true">▾</span>
+        </div>
+      </td>
       <td><input class="quantity screen-only" name="quantity" type="number" step="any" value="1" aria-label="Количество" data-label="quantity"><span class="print-only"></span></td>
       <td><input class="price screen-only" name="price" type="number" step="any" aria-label="Цена за единицу" data-label="unitPrice"><span class="print-only"></span></td>
       <td class="line-total"></td>

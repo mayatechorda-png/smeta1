@@ -73,6 +73,43 @@ input, select, textarea {
   width: 100%;
 }
 
+.item-name-field {
+  position: relative;
+}
+
+.item-name-field .name {
+  padding-right: 48px;
+  vertical-align: top;
+}
+
+.road-service,
+.road-service-arrow {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+}
+
+.road-service {
+  z-index: 1;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.road-service-arrow {
+  display: grid;
+  place-items: center;
+  border-radius: 0.35rem;
+  color: #172033;
+  pointer-events: none;
+}
+
+.road-service:focus-visible + .road-service-arrow {
+  outline: 2px solid #17458d;
+  outline-offset: -4px;
+}
+
 textarea {
   display: block;
   resize: vertical;

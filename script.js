@@ -8,6 +8,12 @@ const translations = {
     clientDetails: 'Реквизиты клиента',
     lineItems: 'Позиции сметы',
     itemName: 'Наименование',
+    chooseRoadService: 'Выбрать дорожную работу',
+    roadEarthworks: 'Земляные работы и планировка',
+    roadBase: 'Устройство щебёночного основания',
+    roadPaving: 'Укладка асфальтобетона',
+    roadCurbs: 'Установка бордюров',
+    roadMarkings: 'Нанесение дорожной разметки',
     quantity: 'Количество',
     unitPrice: 'Цена за единицу',
     lineTotal: 'Сумма',
@@ -46,6 +52,12 @@ const translations = {
     clientDetails: 'Client details',
     lineItems: 'Estimate line items',
     itemName: 'Item name',
+    chooseRoadService: 'Choose a roadwork service',
+    roadEarthworks: 'Earthworks and grading',
+    roadBase: 'Crushed stone base construction',
+    roadPaving: 'Asphalt paving',
+    roadCurbs: 'Curb installation',
+    roadMarkings: 'Road marking application',
     quantity: 'Quantity',
     unitPrice: 'Unit price',
     lineTotal: 'Amount',
@@ -121,12 +133,20 @@ function translateElements(root) {
   }
 }
 
+function fillRoadServiceName(nameInput, roadService) {
+  const option = roadService.selectedOptions[0];
+  if (option?.value) nameInput.value = option.textContent;
+}
+
 function applyLanguage(language) {
   const selected = language === 'en' ? 'en' : 'ru';
   strings = translations[selected];
   languageInput.value = selected;
   document.documentElement.lang = selected;
   translateElements(document);
+  for (const row of items.rows) {
+    fillRoadServiceName(row.querySelector('.name'), row.querySelector('.road-service'));
+  }
   if (copyStatus.textContent) copyStatus.textContent = strings.copied;
   if (!copyFallback.hidden) shareText.value = buildShareText();
 }
@@ -191,6 +211,24 @@ function addItem(values = {}) {
   for (const input of row.querySelectorAll('input')) {
     if (typeof values[input.name] === 'string') input.value = values[input.name];
   }
+  const nameInput = row.querySelector('.name');
+  const roadService = row.querySelector('.road-service');
+  if (typeof values.roadService === 'string') {
+    roadService.value = values.roadService;
+  } else if (nameInput.value) {
+    // Older drafts stored the display name alone.
+    const preset = Array.from(roadService.options).find(option => option.value &&
+      Object.values(translations).some(messages => messages[option.dataset.text] === nameInput.value));
+    roadService.value = preset?.value ?? '';
+  }
+  fillRoadServiceName(nameInput, roadService);
+
+  roadService.addEventListener('change', () => {
+    fillRoadServiceName(nameInput, roadService);
+    updateDraft();
+  });
+  nameInput.addEventListener('input', () => { roadService.value = ''; });
+
   row.querySelector('button').addEventListener('click', () => {
     const nextRow = row.nextElementSibling || row.previousElementSibling;
     row.remove();
@@ -236,9 +274,10 @@ function preparePrint() {
 
 function saveDraft() {
   const fields = Object.fromEntries(draftFields.map(field => [field.id, field.value]));
-  const rows = Array.from(items.rows, row => Object.fromEntries(
-    Array.from(row.querySelectorAll('input'), input => [input.name, input.value])
-  ));
+  const rows = Array.from(items.rows, row => {
+    const values = Object.fromEntries(Array.from(row.querySelectorAll('input'), input => [input.name, input.value]));
+    return { ...values, roadService: row.querySelector('.road-service').value };
+  });
   try {
     localStorage.setItem(draftKey, JSON.stringify({ fields, rows }));
     draftError.hidden = true;
