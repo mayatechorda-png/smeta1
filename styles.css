@@ -85,13 +85,37 @@ textarea {
   margin-bottom: 1.25rem;
 }
 
-.comment-field, .preparer-field {
+.comment-field {
   display: block;
   margin-top: 1.25rem;
 }
 
+.estimate-signoff {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.signoff-details {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
 .preparer-field {
+  display: block;
   max-width: 26rem;
+}
+
+.safari-stamp {
+  display: block;
+  width: clamp(7.5rem, 22.5vw, 10.5rem);
+  height: auto;
+  margin-left: auto;
+  padding: 0.375rem;
+  border-radius: 50%;
+  background: #fff;
 }
 
 button {
@@ -222,7 +246,7 @@ button {
     overflow-wrap: anywhere;
   }
 
-  tr, .totals, .signature {
+  tr, .totals, .estimate-signoff {
     break-inside: avoid;
   }
 
@@ -257,5 +281,17 @@ button {
 
   .signature {
     margin: 6mm 0 0;
+  }
+
+  .estimate-signoff {
+    margin-top: 4mm;
+  }
+
+  .safari-stamp {
+    width: 45mm;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    print-color-adjust: exact;
   }
 }
