@@ -68,14 +68,25 @@
     </section>
     <p class="signature print-only">Подпись ____</p>
 
-    <button id="print" type="button">Сохранить PDF</button>
+    <div class="estimate-actions screen-only">
+      <button id="print" type="button">Сохранить PDF</button>
+      <button id="copy-estimate" type="button">Скопировать для WhatsApp</button>
+      <button id="new-estimate" type="button">Новая смета</button>
+      <span id="copy-status" role="status"></span>
+    </div>
+    <p id="draft-error" class="screen-only" role="status" hidden>Не удалось сохранить черновик в этом браузере.</p>
+    <p id="copy-fallback" class="screen-only" hidden>
+      <label>Скопируйте текст сметы вручную
+        <textarea id="share-text" rows="7" readonly></textarea>
+      </label>
+    </p>
   </main>
 
   <template id="item-template">
     <tr>
-      <td><input class="name screen-only" type="text" aria-label="Наименование"><span class="print-only"></span></td>
-      <td><input class="quantity screen-only" type="number" step="any" value="1" aria-label="Количество"><span class="print-only"></span></td>
-      <td><input class="price screen-only" type="number" step="any" aria-label="Цена за единицу"><span class="print-only"></span></td>
+      <td><input class="name screen-only" name="name" type="text" aria-label="Наименование"><span class="print-only"></span></td>
+      <td><input class="quantity screen-only" name="quantity" type="number" step="any" value="1" aria-label="Количество"><span class="print-only"></span></td>
+      <td><input class="price screen-only" name="price" type="number" step="any" aria-label="Цена за единицу"><span class="print-only"></span></td>
       <td class="line-total"></td>
       <td class="row-action"><button type="button">Удалить</button></td>
     </tr>

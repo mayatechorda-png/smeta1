@@ -82,8 +82,21 @@ button {
   outline-offset: 2px;
 }
 
-#add-item, #print {
+#add-item, .estimate-actions {
   margin-top: 1rem;
+}
+
+.estimate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+#copy-status:empty {
+  display: inline-block;
+  width: 0;
+  height: 0;
 }
 
 #print {
