@@ -24,6 +24,7 @@ const translations = {
     totalDue: 'Итого к оплате',
     comment: 'Комментарий',
     commentPlaceholder: 'Сроки, условия оплаты',
+    preparerName: 'ФИО исполнителя сметы',
     signature: 'Подпись ____',
     savePdf: 'Сохранить PDF',
     copyEstimate: 'Скопировать для WhatsApp',
@@ -61,6 +62,7 @@ const translations = {
     totalDue: 'Total due',
     comment: 'Comment',
     commentPlaceholder: 'Timeline, payment terms',
+    preparerName: 'Preparer’s full name',
     signature: 'Signature ____',
     savePdf: 'Save PDF',
     copyEstimate: 'Copy for WhatsApp',
@@ -90,9 +92,10 @@ const numberFormat = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }
 const preciseNumberFormat = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 21 });
 const estimateNumber = document.querySelector('#estimate-number');
 const estimateDate = document.querySelector('#estimate-date');
+const preparerName = document.querySelector('#preparer-name');
 const documentFields = [
   estimateNumber, estimateDate, document.querySelector('#provider-details'),
-  document.querySelector('#client-details'), document.querySelector('#comment')
+  document.querySelector('#client-details'), document.querySelector('#comment'), preparerName
 ];
 const draftFields = [...documentFields, discountInput, vatInput, currencyInput];
 const draftKey = 'smeta-draft';
@@ -221,6 +224,10 @@ function preparePrint() {
   const printComment = document.querySelector('#print-comment');
   printComment.hidden = !comment;
   printComment.querySelector('p').textContent = comment;
+
+  const printPreparer = document.querySelector('#print-preparer-name');
+  printPreparer.textContent = preparerName.value.trim();
+  printPreparer.parentElement.hidden = !printPreparer.textContent;
 
   for (const input of items.querySelectorAll('input')) {
     input.nextElementSibling.textContent = input.value;

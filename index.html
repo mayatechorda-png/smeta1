@@ -70,10 +70,14 @@
     <label class="comment-field screen-only"><span data-text="comment">Комментарий</span>
       <textarea id="comment" rows="3" placeholder="Сроки, условия оплаты" data-placeholder="commentPlaceholder"></textarea>
     </label>
+    <label class="preparer-field screen-only"><span data-text="preparerName">ФИО исполнителя сметы</span>
+      <input id="preparer-name" type="text">
+    </label>
     <section id="print-comment" class="print-only" hidden>
       <h2 data-text="comment">Комментарий</h2>
       <p class="document-text"></p>
     </section>
+    <p class="print-only document-text" hidden><span data-text="preparerName">ФИО исполнителя сметы</span>: <span id="print-preparer-name"></span></p>
     <p class="signature print-only" data-text="signature">Подпись ____</p>
 
     <div class="estimate-actions screen-only">
