@@ -100,6 +100,7 @@ const discountOutput = document.querySelector('#discount-amount');
 const discountedOutput = document.querySelector('#discounted-total');
 const vatOutput = document.querySelector('#vat-amount');
 const totalOutput = document.querySelector('#total');
+const totalInWordsOutput = document.querySelector('#total-in-words');
 const numberFormat = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 });
 const preciseNumberFormat = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 21 });
 const estimateNumber = document.querySelector('#estimate-number');
@@ -117,6 +118,17 @@ const draftError = document.querySelector('#draft-error');
 const copyStatus = document.querySelector('#copy-status');
 const copyFallback = document.querySelector('#copy-fallback');
 const shareText = document.querySelector('#share-text');
+const smallNumbers = [
+  '', 'один', 'два', 'три', 'четыре', 'пять', 'шесть', 'семь', 'восемь', 'девять',
+  'десять', 'одиннадцать', 'двенадцать', 'тринадцать', 'четырнадцать', 'пятнадцать',
+  'шестнадцать', 'семнадцать', 'восемнадцать', 'девятнадцать'
+];
+const tens = ['', '', 'двадцать', 'тридцать', 'сорок', 'пятьдесят', 'шестьдесят', 'семьдесят', 'восемьдесят', 'девяносто'];
+const hundreds = ['', 'сто', 'двести', 'триста', 'четыреста', 'пятьсот', 'шестьсот', 'семьсот', 'восемьсот', 'девятьсот'];
+const numberScales = [
+  { divisor: 1_000_000, forms: ['миллион', 'миллиона', 'миллионов'] },
+  { divisor: 1_000, forms: ['тысяча', 'тысячи', 'тысяч'] }
+];
 let copyNoticeTimer;
 let copyAttempt = 0;
 let strings = translations.ru;
@@ -180,6 +192,36 @@ function showOptionalAmount(output, amount) {
   output.parentElement.hidden = amount === 0;
 }
 
+function tripletInWords(number, feminine = false) {
+  const lastTwo = number % 100;
+  const ones = lastTwo % 10;
+  const unit = lastTwo < 20 ? lastTwo : ones;
+  const unitWord = feminine && unit <= 2 ? ['', 'одна', 'две'][unit] : smallNumbers[unit];
+  return [hundreds[Math.floor(number / 100)], tens[Math.floor(lastTwo / 10)], unitWord].filter(Boolean);
+}
+
+function scaleForm(number, forms) {
+  const lastTwo = number % 100;
+  const ones = number % 10;
+  if (lastTwo >= 11 && lastTwo <= 14) return forms[2];
+  if (ones === 1) return forms[0];
+  return ones >= 2 && ones <= 4 ? forms[1] : forms[2];
+}
+
+function formatTengeInWords(amount) {
+  const absolute = Math.abs(amount);
+  if (!Number.isInteger(absolute) || absolute === 0 || absolute > 999_999_999) return '';
+
+  const words = amount < 0 ? ['минус'] : [];
+  for (const { divisor, forms } of numberScales) {
+    const group = Math.floor(absolute / divisor) % 1000;
+    if (group) words.push(...tripletInWords(group, divisor === 1_000), scaleForm(group, forms));
+  }
+  words.push(...tripletInWords(absolute % 1000), 'тенге');
+  const text = words.join(' ');
+  return text[0].toUpperCase() + text.slice(1);
+}
+
 function recalculate() {
   let subtotal = 0;
   for (const row of items.rows) {
@@ -203,6 +245,10 @@ function recalculate() {
   showOptionalAmount(discountedOutput, discounted);
   showOptionalAmount(vatOutput, vat);
   totalOutput.textContent = formatMoney(total);
+
+  const totalInWords = currencyInput.value === '₸' ? formatTengeInWords(total) : '';
+  totalInWordsOutput.textContent = totalInWords;
+  totalInWordsOutput.parentElement.hidden = !totalInWords;
 }
 
 function addItem(values = {}) {
@@ -357,6 +403,7 @@ function buildShareText() {
   if (!discountOutput.parentElement.hidden) lines.push(`${strings.discount}: ${discountOutput.textContent}`);
   if (!vatOutput.parentElement.hidden) lines.push(`${strings.vat}: ${vatOutput.textContent}`);
   lines.push(`${strings.totalDue}: ${totalOutput.textContent}`);
+  if (!totalInWordsOutput.parentElement.hidden) lines.push(`Сумма прописью: ${totalInWordsOutput.textContent}`);
   return lines.join('\n');
 }
 

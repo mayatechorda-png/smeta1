@@ -212,7 +212,7 @@ button {
   padding: 0.45rem 0;
 }
 
-.totals div:last-child {
+.totals .total-due {
   border-top: 1px solid #64748b;
   font-weight: 700;
 }
@@ -224,6 +224,15 @@ button {
 .line-total, .totals dd {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+
+.totals .total-in-words:not([hidden]) {
+  display: block;
+}
+
+.total-in-words dt, .total-in-words dd {
+  display: inline;
+  white-space: normal;
 }
 
 .print-only {
